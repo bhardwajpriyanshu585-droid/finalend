@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Online Quiz Application</title>
+    <style>
+        /* CSS Styling */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Header Styling */
+        header {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            text-align: center;
+            padding: 20px 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            color: #dbeafe;
+            margin-top: 5px;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Question Block Styling */
+        .question-block {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .question-block:last-of-type {
+            border-bottom: none;
+        }
+
+        .question-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #111827;
+        }
+
+        /* Options Styling */
+        .options-list {
+            list-style-type: none;
+        }
+
+        .option-item {
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .option-label:hover {
+            background-color: #f3f4f6;
+            border-color: #9ca3af;
+        }
+
+        .option-label input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.1);
+            cursor: pointer;
+        }
+
+        /* Feedback Highlights after Submission */
+        .correct-answer {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #14532d;
+            font-weight: 600;
+        }
+
+        .wrong-answer {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #7f1d1d;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        #submit-btn {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        #submit-btn:hover:not(:disabled) {
+            background-color: #1d4ed8;
+        }
+
+        #submit-btn:disabled {
+            background-color: #93c5fd;
+            cursor: not-allowed;
+        }
+
+        #restart-btn {
+            background-color: #4b5563;
+            color: white;
+            display: none; /* Hidden until quiz is submitted */
+        }
+
+        #restart-btn:hover {
+            background-color: #374151;
+        }
+
+        /* Result Box */
+        #result-container {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 6px;
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            text-align: center;
+        }
+
+        #result-container h2 {
+            color: #1e3a8a;
+            margin-bottom: 8px;
+        }
+
+        #score-text {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #111827;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header with Quiz Application Name -->
+    <header>
+        <h1>College Online Assessment Portal</h1>
+        <p>Answer all multiple-choice questions below and submit to view your score.</p>
+    </header>
+
+    <!-- Main Quiz Container -->
+    <div class="container">
+        <form id="quiz-form">
+            <!-- Questions will be dynamically injected here by JavaScript -->
+            <div id="quiz-questions"></div>
+
+            <!-- Action Buttons -->
+            <div class="btn-group">
+                <button type="submit" id="submit-btn">Submit Quiz</button>
+                <button type="button" id="restart-btn">Restart Quiz</button>
+            </div>
+        </form>
+
+        <!-- Final Score Display -->
+        <div id="result-container">
+            <h2>Quiz Completed!</h2>
+            <p id="score-text"></p>
+            <p id="feedback-message" style="margin-top: 8px; color: #374151;"></p>
+        </div>
+    </div>
+
+    <script>
+        // 1. Store questions and correct answers using a JavaScript array of objects
+        const quizData = [
+            {
+                question: "1. Which HTML tag is used to define an internal style sheet?",
+                options: ["<script>", "<style>", "<css>", "<link>"],
+                correctIndex: 1
+            },
+            {
+                question: "2. Which property is used in CSS to change the text color of an element?",
+                options: ["font-color", "text-color", "color", "fgcolor"],
+                correctIndex: 2
+            },
+            {
+                question: "3. Inside which HTML element do we put the JavaScript code?",
+                options: ["<js>", "<scripting>", "<javascript>", "<script>"],
+                correctIndex: 3
+            },
+            {
+                question: "4. Which symbol is used for single-line comments in JavaScript?",
+                options: ["//", "/* */", "<!-- -->", "#"],
+                correctIndex: 0
+            },
+            {
+                question: "5. What does DOM stand for in web development?",
+                options: [
+                    "Data Object Model",
+                    "Document Object Model",
+                    "Digital Ordinance Model",
+                    "Desktop Oriented Mode"
+                ],
+                correctIndex: 1
+            }
+        ];
+
+        // DOM Elements
+        const quizQuestionsContainer = document.getElementById("quiz-questions");
+        const quizForm = document.getElementById("quiz-form");
+        const submitBtn = document.getElementById("submit-btn");
+        const restartBtn = document.getElementById("restart-btn");
+        const resultContainer = document.getElementById("result-container");
+        const scoreText = document.getElementById("score-text");
+        const feedbackMessage = document.getElementById("feedback-message");
+
+        // Function to render all questions and options dynamically
+        function loadQuiz() {
+            quizQuestionsContainer.innerHTML = "";
+
+            quizData.forEach((item, questionIndex) => {
+                // Create wrapper for each question
+                const questionBlock = document.createElement("div");
+                questionBlock.classList.add("question-block");
+
+                // Add question text
+                const questionTitle = document.createElement("div");
+                questionTitle.classList.add("question-title");
+                questionTitle.textContent = item.question;
+                questionBlock.appendChild(questionTitle);
+
+                // Create options list
+                const optionsList = document.createElement("ul");
+                optionsList.classList.add("options-list");
+
+                item.options.forEach((optionText, optionIndex) => {
+                    const listItem = document.createElement("li");
+                    listItem.classList.add("option-item");
+
+                    const label = document.createElement("label");
+                    label.classList.add("option-label");
+                    label.id = `label-q${questionIndex}-o${optionIndex}`;
+
+                    // Radio button ensures only one answer can be selected per question
+                    const radioInput = document.createElement("input");
+                    radioInput.type = "radio";
+                    radioInput.name = `question-${questionIndex}`;
+                    radioInput.value = optionIndex;
+
+                    label.appendChild(radioInput);
+                    label.appendChild(document.createTextNode(optionText));
+                    listItem.appendChild(label);
+                    optionsList.appendChild(listItem);
+                });
+
+                questionBlock.appendChild(optionsList);
+                quizQuestionsContainer.appendChild(questionBlock);
+            });
+        }
+
+        // 2. Check selected answers, calculate score, and display results
+        quizForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            let score = 0;
+            let unansweredCount = 0;
+
+            // Verify all questions are answered before grading
+            quizData.forEach((_, questionIndex) => {
+                const selectedOption = document.querySelector(`input[name="question-${questionIndex}"]:checked`);
+                if (!selectedOption) {
+                    unansweredCount++;
+                }
+            });
+
+            if (unansweredCount > 0) {
+                alert(`Please answer all questions before submitting. (${unansweredCount} remaining)`);
+                return;
+            }
+
+            // Grade each question
+            quizData.forEach((item, questionIndex) => {
+                const selectedOption = document.querySelector(`input[name="question-${questionIndex}"]:checked`);
+                const selectedValue = parseInt(selectedOption.value, 10);
+
+                // Highlight correct answer in green
+                const correctLabel = document.getElementById(`label-q${questionIndex}-o${item.correctIndex}`);
+                correctLabel.classList.add("correct-answer");
+
+                if (selectedValue === item.correctIndex) {
+                    score++;
+                } else {
+                    // Highlight user's wrong selection in red
+                    const wrongLabel = document.getElementById(`label-q${questionIndex}-o${selectedValue}`);
+                    wrongLabel.classList.add("wrong-answer");
+                }
+
+                // Disable all radio inputs after submission
+                const allRadios = document.querySelectorAll(`input[name="question-${questionIndex}"]`);
+                allRadios.forEach(radio => radio.disabled = true);
+            });
+
+            // Display Final Score
+            const totalQuestions = quizData.length;
+            const percentage = Math.round((score / totalQuestions) * 100);
+
+            scoreText.textContent = `You scored ${score} out of ${totalQuestions} (${percentage}%)`;
+            
+            if (percentage >= 80) {
+                feedbackMessage.textContent = "Excellent work! You have a strong grasp of the concepts.";
+            } else if (percentage >= 50) {
+                feedbackMessage.textContent = "Good effort! Review the highlighted answers to improve further.";
+            } else {
+                feedbackMessage.textContent = "Keep practicing! Click 'Restart Quiz' to try again.";
+            }
+
+            resultContainer.style.display = "block";
+            submitBtn.disabled = true;
+            restartBtn.style.display = "inline-block";
+
+            // Scroll smoothly to the result box
+            resultContainer.scrollIntoView({ behavior: "smooth" });
+        });
+
+        // 3. Restart Quiz functionality
+        restartBtn.addEventListener("click", function () {
+            resultContainer.style.display = "none";
+            submitBtn.disabled = false;
+            restartBtn.style.display = "none";
+            loadQuiz();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        // Initialize quiz on page load
+        loadQuiz();
+    </script>
+</body>
+</html>
